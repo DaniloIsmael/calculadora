@@ -1,0 +1,233 @@
+
+<h2 class="sr-only">Calculadora de preços MerchDrop Studio — calcula custo e preço de venda por encomenda</h2>
+
+<style>
+  .calc-wrap { padding: 1.5rem 0; font-family: var(--font-sans); }
+  .calc-header { margin-bottom: 1.5rem; }
+  .calc-header h1 { font-size: 20px; font-weight: 500; margin: 0 0 4px; color: var(--color-text-primary); }
+  .calc-header p { font-size: 13px; color: var(--color-text-secondary); margin: 0; }
+  .section-title { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-tertiary); margin: 1.5rem 0 0.75rem; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .field-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .field-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .field-row:first-child { padding-top: 0; }
+  .field-label { font-size: 14px; color: var(--color-text-primary); }
+  .field-hint { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; }
+  .field-input { display: flex; align-items: center; gap: 8px; }
+  .field-input input[type=number], .field-input select { width: 100px; text-align: right; }
+  .field-input select { width: 160px; text-align: left; }
+  .unit { font-size: 13px; color: var(--color-text-secondary); }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+  .metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 0.75rem 1rem; }
+  .metric-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .metric-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .metric-value.success { color: var(--color-text-success); }
+  .metric-value.warning { color: var(--color-text-warning); }
+  .metric-sub { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+  .cost-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 14px; }
+  .cost-row:last-child { border-bottom: none; font-weight: 500; font-size: 15px; }
+  .cost-row .label { color: var(--color-text-secondary); }
+  .cost-row .val { color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+  .cost-row.total .label { color: var(--color-text-primary); }
+  .tabela-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 0; font-size: 13px; }
+  .tg-header { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); padding: 6px 8px; background: var(--color-background-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .tg-cell { padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); }
+  .tg-cell.highlight { background: var(--color-background-success); color: var(--color-text-success); font-weight: 500; }
+  .tg-cell.modelo { color: var(--color-text-secondary); font-size: 12px; }
+  .badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: var(--border-radius-md); background: var(--color-background-info); color: var(--color-text-info); font-weight: 500; margin-left: 6px; vertical-align: middle; }
+  .margem-bar-wrap { height: 8px; background: var(--color-background-secondary); border-radius: 4px; margin-top: 6px; overflow: hidden; }
+  .margem-bar { height: 100%; border-radius: 4px; background: var(--color-background-success); transition: width 0.3s; }
+  .margem-bar.warning { background: var(--color-background-warning); }
+  .margem-bar.danger { background: var(--color-background-danger); }
+</style>
+
+<div class="calc-wrap">
+  <div class="calc-header">
+    <h1><i class="ti ti-calculator" aria-hidden="true" style="font-size:20px; vertical-align:-2px; margin-right:6px;"></i>Calculadora de preços</h1>
+    <p>MerchDrop Studio — calcula custo real e preço de venda</p>
+  </div>
+
+  <p class="section-title">Dados da encomenda</p>
+  <div class="card">
+    <div class="field-row">
+      <div>
+        <div class="field-label">Tipo de peça</div>
+      </div>
+      <div class="field-input">
+        <select id="modelo" onchange="calc()">
+          <option value="essential">Essential 150g</option>
+          <option value="premium">Premium 190g</option>
+          <option value="tech">Tech 135g</option>
+          <option value="hoodie">Hoodie Phoenix 320g</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div>
+        <div class="field-label">Quantidade de peças</div>
+      </div>
+      <div class="field-input">
+        <input type="number" id="qtd" value="10" min="1" max="500" onchange="calc()" oninput="calc()">
+        <span class="unit">un</span>
+      </div>
+    </div>
+    <div class="field-row">
+      <div>
+        <div class="field-label">Altura da estampa</div>
+        <div class="field-hint">largura fixa 25cm</div>
+      </div>
+      <div class="field-input">
+        <input type="number" id="altura" value="35" min="1" max="60" onchange="calc()" oninput="calc()">
+        <span class="unit">cm</span>
+      </div>
+    </div>
+    <div class="field-row">
+      <div>
+        <div class="field-label">Portes</div>
+        <div class="field-hint">0 se cliente vai buscar</div>
+      </div>
+      <div class="field-input">
+        <input type="number" id="portes" value="4.50" min="0" step="0.5" onchange="calc()" oninput="calc()">
+        <span class="unit">€</span>
+      </div>
+    </div>
+    <div class="field-row">
+      <div>
+        <div class="field-label">Deslocação</div>
+        <div class="field-hint">~1,20€/semana ÷ nº encomendas</div>
+      </div>
+      <div class="field-input">
+        <input type="number" id="desl" value="0.60" min="0" step="0.1" onchange="calc()" oninput="calc()">
+        <span class="unit">€</span>
+      </div>
+    </div>
+    <div class="field-row">
+      <div>
+        <div class="field-label">Margem desejada</div>
+      </div>
+      <div class="field-input">
+        <input type="number" id="margem" value="60" min="10" max="90" onchange="calc()" oninput="calc()">
+        <span class="unit">%</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="section-title">Resultado</p>
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Custo total/peça</div>
+      <div class="metric-value" id="r-custo">—</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Preço sugerido/peça</div>
+      <div class="metric-value success" id="r-preco">—</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Lucro total</div>
+      <div class="metric-value success" id="r-lucro">—</div>
+      <div class="metric-sub" id="r-margem-real">—</div>
+      <div class="margem-bar-wrap"><div class="margem-bar" id="r-bar" style="width:0%"></div></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Receita total</div>
+      <div class="metric-value" id="r-receita">—</div>
+    </div>
+  </div>
+
+  <p class="section-title">Detalhe de custos</p>
+  <div class="card">
+    <div class="cost-row">
+      <span class="label">Têxtil</span>
+      <span class="val" id="d-textil">—</span>
+    </div>
+    <div class="cost-row">
+      <span class="label">DTF (25cm × <span id="d-altura">35</span>cm)</span>
+      <span class="val" id="d-dtf">—</span>
+    </div>
+    <div class="cost-row">
+      <span class="label">Portes/peça</span>
+      <span class="val" id="d-portes">—</span>
+    </div>
+    <div class="cost-row">
+      <span class="label">Deslocação/peça</span>
+      <span class="val" id="d-desl">—</span>
+    </div>
+    <div class="cost-row total">
+      <span class="label">Total por peça</span>
+      <span class="val" id="d-total">—</span>
+    </div>
+  </div>
+
+  <p class="section-title">Comparação com tabela de preços</p>
+  <div class="card" style="padding: 0; overflow: hidden;">
+    <div class="tabela-grid">
+      <div class="tg-header">Modelo</div>
+      <div class="tg-header" style="text-align:right">Pack 10</div>
+      <div class="tg-header" style="text-align:right">Pack 15 <span class="badge">popular</span></div>
+      <div class="tg-header" style="text-align:right">Pack 30</div>
+      <div class="tg-cell modelo" id="t-nome">—</div>
+      <div class="tg-cell" id="t-p10" style="text-align:right">—</div>
+      <div class="tg-cell" id="t-p15" style="text-align:right">—</div>
+      <div class="tg-cell" id="t-p30" style="text-align:right">—</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const precos = {
+  essential: { nome: "Essential 150g", textil: 2.09, p10: 8.50, p15: 8.00, p30: 7.50 },
+  premium:   { nome: "Premium 190g",   textil: 2.83, p10: 10.00, p15: 9.50, p30: 9.00 },
+  tech:      { nome: "Tech 135g",      textil: 1.91, p10: 8.20,  p15: 7.70, p30: 7.20 },
+  hoodie:    { nome: "Hoodie Phoenix",  textil: 11.28, p10: 21.00, p15: 19.00, p30: 18.00 }
+};
+
+function fmt(v) { return v.toFixed(2).replace(".", ",") + "€"; }
+
+function calc() {
+  const m = document.getElementById("modelo").value;
+  const qtd = Math.max(1, parseFloat(document.getElementById("qtd").value) || 1);
+  const altura = Math.max(1, parseFloat(document.getElementById("altura").value) || 35);
+  const portes = parseFloat(document.getElementById("portes").value) || 0;
+  const desl = parseFloat(document.getElementById("desl").value) || 0;
+  const margem = Math.max(10, Math.min(90, parseFloat(document.getElementById("margem").value) || 60));
+  const p = precos[m];
+
+  const dtfCusto = (altura / 100) * 5.90;
+  const portesPP = portes / qtd;
+  const deslPP = desl / qtd;
+  const totalPP = p.textil + dtfCusto + portesPP + deslPP;
+  const precoSug = totalPP / (1 - margem / 100);
+  const precoArr = Math.ceil(precoSug * 2) / 2;
+  const lucroTotal = (precoArr - totalPP) * qtd;
+  const receita = precoArr * qtd;
+  const margemReal = ((precoArr - totalPP) / precoArr * 100);
+
+  document.getElementById("r-custo").textContent = fmt(totalPP);
+  document.getElementById("r-preco").textContent = fmt(precoArr);
+  document.getElementById("r-lucro").textContent = fmt(lucroTotal);
+  document.getElementById("r-receita").textContent = fmt(receita);
+  document.getElementById("r-margem-real").textContent = "margem real: " + margemReal.toFixed(1) + "%";
+
+  const bar = document.getElementById("r-bar");
+  bar.style.width = Math.min(100, margemReal) + "%";
+  bar.className = "margem-bar" + (margemReal < 30 ? " danger" : margemReal < 50 ? " warning" : "");
+
+  document.getElementById("d-textil").textContent = fmt(p.textil);
+  document.getElementById("d-dtf").textContent = fmt(dtfCusto);
+  document.getElementById("d-portes").textContent = fmt(portesPP);
+  document.getElementById("d-desl").textContent = fmt(deslPP);
+  document.getElementById("d-total").textContent = fmt(totalPP);
+  document.getElementById("d-altura").textContent = altura;
+
+  document.getElementById("t-nome").textContent = p.nome;
+  const tCells = ["t-p10","t-p15","t-p30"];
+  const tVals = [p.p10, p.p15, p.p30];
+  tCells.forEach((id, i) => {
+    const cell = document.getElementById(id);
+    cell.textContent = fmt(tVals[i]);
+    cell.className = "tg-cell" + (tVals[i] >= precoArr ? " highlight" : "");
+  });
+}
+
+calc();
+</script>
